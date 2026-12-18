@@ -59,6 +59,20 @@ document.addEventListener("click", e => {
 dlg.addEventListener("close", () => { pv.pause(); pv.removeAttribute("src"); pv.load(); });
 dlg.addEventListener("click", e => { if (e.target === dlg || e.target.closest(".btn")) dlg.close(); });
 
+// Обучение: запрос печатается и превращается в ролик
+{
+  const lab = $("#lab"), out = lab.querySelector("p"), text = "Пиксель-арт, ночной город. Друзья собрались на крыше, горят гирлянды, герой разводит руками.";
+  const o = { n: 0 }, tl = gsap.timeline({ repeat: -1, repeatDelay: .4, paused: true });
+  tl.set(".out video", { opacity: 0 })
+    .fromTo(o, { n: 0 }, { n: text.length, duration: 3.6, ease: "none", onUpdate: () => { out.textContent = text.slice(0, Math.round(o.n)); } })
+    .fromTo(".out i", { scaleX: 0 }, { scaleX: 1, duration: 1.3, ease: "power2.inOut" })
+    .fromTo(".out video", { opacity: 1, clipPath: "inset(100% 0% 0% 0%)", scale: 1.15 }, { clipPath: "inset(0% 0% 0% 0%)", scale: 1, duration: 1, ease: "power4.inOut", immediateRender: false })
+    .set(".out i", { scaleX: 0 })
+    .to(".out video", { clipPath: "inset(0% 0% 100% 0%)", duration: .7, ease: "power3.in" }, "+=5");
+  if (calm) out.textContent = text;
+  else new IntersectionObserver(([e]) => e.isIntersecting ? tl.play() : tl.pause(), { threshold: .2 }).observe(lab);
+}
+
 // Переключение ботов
 $("#pick").addEventListener("click", e => {
   const b = e.target.dataset.b;
@@ -69,17 +83,18 @@ $("#pick").addEventListener("click", e => {
 });
 
 // Заявка
-$("#chips").innerHTML = ["Ролик", "Сайт", "Telegram-бот", "Приложение в Telegram", "Программа", "Персонаж или графика"].map((t, i) =>
+$("#chips").innerHTML = ["Ролик", "Сайт", "Telegram-бот", "Приложение в Telegram", "Программа", "Персонаж или графика", "Обучение ИИ"].map((t, i) =>
   `<label><input type="checkbox" id="need${i}" value="${t}"><span>${t}</span></label>`).join("");
 // Кнопка услуги отмечает её в заявке
 all("[data-need]").forEach(b => b.addEventListener("click", () => {
   $(`#chips [value="${b.dataset.need}"]`).checked = true;
+  if (b.dataset.text && !$("#about").value) $("#about").value = b.dataset.text;
   $("#contact").scrollIntoView();
   $("#about").focus({ preventScroll: true });
 }));
 $("#brief").addEventListener("submit", e => {
   e.preventDefault();
-  const need = all("#chips :checked").map(x => x.value.toLowerCase()).join(", "), about = $("#about").value.trim();
+  const need = all("#chips :checked").map(x => x.value).join(", "), about = $("#about").value.trim();
   const text = ["Здравствуйте, Ислам! Пишу с сайта-портфолио.", need && "Нужно: " + need, about && "О проекте: " + about, "Срок: " + $("#when").value.toLowerCase()].filter(Boolean).join("\n");
   open(`https://wa.me/${CONTACTS.whatsapp}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
 });

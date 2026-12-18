@@ -26,6 +26,11 @@ if (gl) {
   const group = (...m) => { const g = new T.Group(); g.add(...m); return g; };
   const wing = (...p) => { const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(p, 3)); g.computeVertexNormals(); return g; };
   const paper = clay.clone(); paper.side = T.DoubleSide; paper.color.set(0xcfc8bf); const fold = red.clone(); fold.side = T.DoubleSide;
+  const star = r => {
+    const s = new T.Shape(), k = r * .1;
+    s.moveTo(0, r); s.quadraticCurveTo(k, k, r, 0); s.quadraticCurveTo(k, -k, 0, -r); s.quadraticCurveTo(-k, -k, -r, 0); s.quadraticCurveTo(-k, k, 0, r);
+    return new T.ExtrudeGeometry(s, { depth: r * .25, bevelSize: r * .05, bevelThickness: r * .07, bevelSegments: 4, curveSegments: 20 }).translate(0, 0, -r * .125);
+  };
   const shapes = [
     // Видео: кольцо и треугольник воспроизведения
     group(mesh(new T.TorusGeometry(1.75, .24, 28, 90)), mesh(slab([[-.5, -.85], [-.5, .85], [.95, 0]], .4), red)),
@@ -37,6 +42,8 @@ if (gl) {
       mesh(wing(2.1, 1.1, 0, -.6, -.35, .05, -.5, -1.45, -.25), fold), mesh(wing(2.1, 1.1, 0, -.5, -1.45, -.25, -.1, -.6, .05), fold)),
     // Программа: столбцы отчёта
     group(...[1.1, 1.8, 1.4, 2.9].map((h, i) => mesh(round(.66, h, .1, .6), i === 3 ? red : clay, -1.4 + i * .93, h / 2 - 1.3, 0)), mesh(round(4, .18, .07, .95), clay, 0, -1.5, 0)),
+    // Обучение ИИ: искра
+    group(mesh(star(2), red, -.35, -.15, 0), mesh(star(.85), clay, 1.6, 1.25, .2), mesh(star(.55), clay, 1.55, -1.35, .1)),
   ];
   // Точки на поверхности каждой фигуры
   const N = 2600, clouds = shapes.map(g => {
@@ -83,7 +90,7 @@ if (gl) {
   mark();
   if (!calm) {
     let id = 0;
-    const tick = now => { const dt = Math.min(.05, (now - last) / 1000); last = now; if (!held && t >= 1 && (hold += dt) > 3.6) go((cur + 1) % 4); draw(dt); id = requestAnimationFrame(tick); };
+    const tick = now => { const dt = Math.min(.05, (now - last) / 1000); last = now; if (!held && t >= 1 && (hold += dt) > 3.6) go((cur + 1) % shapes.length); draw(dt); id = requestAnimationFrame(tick); };
     new IntersectionObserver(([e]) => { cancelAnimationFrame(id); if (e.isIntersecting) id = requestAnimationFrame(tick); }).observe(stage);
   }
 }
