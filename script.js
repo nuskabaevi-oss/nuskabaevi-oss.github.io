@@ -4,7 +4,7 @@ const CONTACTS = { whatsapp: "77711860686", telegram: "CoLaEasy", instagram: "co
 
 // ===== РОЛИКИ: файлы video/<id>.mp4, video/<id>-loop.mp4, poster/<id>.jpg =====
 const REELS = [
-  ["apokalipsis", "Апокалипсис в кальянной", "Пиксельный мультфильм для OVERPACK: живые сцены, озвучка, субтитры по словам", "big"],
+  ["apokalipsis", "Апокалипсис в кальянной", "Пиксельный мультфильм для OVERPACK: живые сцены, озвучка, субтитры по словам"],
   ["multik", "Мастер или новичок", "Плоская анимация с персонажами для OVERPACK"],
   ["psiholog", "У психолога", "Пиксельная комедия для OVERPACK"],
   ["sebero", "Новинки Sebero", "Рекламный ролик к новогоднему запуску вкусов"],
@@ -21,15 +21,8 @@ const $ = s => document.querySelector(s), all = s => [...document.querySelectorA
 const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
 const clip = id => `<video data-src="video/${id}-loop.mp4" poster="poster/${id}.jpg" muted loop playsinline preload="none"></video>`;
 
-// Стена роликов: видео в первой половине колонки, во второй её копия для бесшовного цикла
-const tall = REELS.filter(r => r[3] !== "wide").map(r => r[0]);
-$("#wall").innerHTML = [0, 1, 2].map(c => {
-  const ids = tall.filter((_, i) => i % 3 === c), half = ids.map(clip).join("");
-  return `<div class="col">${half}${half}</div>`;
-}).join("");
-
-$("#reels").innerHTML = REELS.map(([id, t, d, size = ""], i) =>
-  `<button class="reel ${size}" data-i="${i}">${clip(id)}<span><b>${t}</b><span>${d}</span></span></button>`).join("");
+$("#reels").innerHTML = REELS.slice(1).map(([id, t, d, size = ""]) =>
+  `<button class="reel ${size}" data-play="${id}">${clip(id)}<span><b>${t}</b><span>${d}</span></span></button>`).join("");
 
 // Видео грузится и играет, только когда видно на экране
 const play = new IntersectionObserver(es => es.forEach(({ target: v, isIntersecting }) => {
@@ -52,10 +45,10 @@ all(".frame").forEach(f => { fit.observe(f); frames.observe(f.querySelector("ifr
 
 // Просмотр ролика
 const dlg = $("#player"), pv = dlg.querySelector("video");
-$("#reels").addEventListener("click", e => {
-  const b = e.target.closest(".reel");
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-play]");
   if (!b) return;
-  const [id, t, d] = REELS[b.dataset.i];
+  const [id, t, d] = REELS.find(r => r[0] === b.dataset.play);
   pv.poster = `poster/${id}.jpg`;
   pv.src = `video/${id}.mp4`;
   $("#ptitle").textContent = t;
@@ -66,18 +59,24 @@ $("#reels").addEventListener("click", e => {
 dlg.addEventListener("close", () => { pv.pause(); pv.removeAttribute("src"); pv.load(); });
 dlg.addEventListener("click", e => { if (e.target === dlg || e.target.closest(".btn")) dlg.close(); });
 
-// Появление блоков при прокрутке
-if (!calm) {
-  document.documentElement.classList.add("js");
-  const show = new IntersectionObserver(es => es.forEach(e => {
-    if (e.isIntersecting) { e.target.classList.add("on"); show.unobserve(e.target); }
-  }), { threshold: .08 });
-  all(".band h2,.case,.pair article,.mascot,.app,dl>div").forEach(x => { x.classList.add("in"); show.observe(x); });
-}
+// Переключение ботов
+$("#pick").addEventListener("click", e => {
+  const b = e.target.dataset.b;
+  if (!b) return;
+  all("#pick button").forEach(x => x.setAttribute("aria-pressed", x === e.target));
+  $("#bot").contentWindow.location.replace(`concepts/telegram.html?b=${b}`);
+  $("#full").href = `concepts/telegram.html?b=${b}`;
+});
 
 // Заявка
-$("#chips").innerHTML = ["Ролик", "Сайт", "Программа", "Персонаж или графика"].map((t, i) =>
+$("#chips").innerHTML = ["Ролик", "Сайт", "Telegram-бот", "Приложение в Telegram", "Программа", "Персонаж или графика"].map((t, i) =>
   `<label><input type="checkbox" id="need${i}" value="${t}"><span>${t}</span></label>`).join("");
+// Кнопка услуги отмечает её в заявке
+all("[data-need]").forEach(b => b.addEventListener("click", () => {
+  $(`#chips [value="${b.dataset.need}"]`).checked = true;
+  $("#contact").scrollIntoView();
+  $("#about").focus({ preventScroll: true });
+}));
 $("#brief").addEventListener("submit", e => {
   e.preventDefault();
   const need = all("#chips :checked").map(x => x.value.toLowerCase()).join(", "), about = $("#about").value.trim();
