@@ -140,3 +140,17 @@ dialog{border:0;padding:0;background:none;color:#fff;max-width:min(96vw,1100px);
 @media(max-width:1000px){nav{gap:16px;font-size:15px}}
 @media(max-width:760px){.prices li{flex-wrap:wrap;gap:4px 16px}.prices b{display:block;font-size:20px}.prices strong{font-size:21px}}
 @media(max-width:940px){nav{display:none}.top{grid-template-columns:1fr auto}}
+
+/* Сцена WestPos */
+#westpos-scene{background:#17463d;color:#fff}#westpos-scene .sc{perspective:none}
+.bc{display:flex;gap:5px;height:130px}.bc i{background:#f4c95d;flex:none}
+.wl{position:absolute;left:0;right:0;top:165px;display:grid;justify-items:center;gap:26px}.wl b{font-size:96px;font-weight:600;letter-spacing:-.03em;line-height:1}
+.wl u{position:absolute;left:225px;top:-14px;width:5px;height:158px;background:#ff5a3c}
+.cap{position:absolute;left:0;right:0;top:40px;text-align:center;font-size:46px;font-weight:500;letter-spacing:-.02em;line-height:1.1;max-width:none!important;opacity:0}
+.ph{position:absolute;left:380px;top:122px;width:236px;height:462px;border:8px solid #0b211d;border-radius:30px;overflow:hidden;background:#0b211d}.ph img{width:100%}
+.tag{position:absolute;left:96px;top:230px;width:220px;background:#fff;color:#14231f;padding:20px 18px 16px;font-size:18px}.tag .bc{height:92px;gap:4px;justify-content:center}.tag .bc i{background:#14231f}.tag span{display:block;text-align:center;margin-top:10px}
+.tag u{position:absolute;left:8px;right:8px;top:16px;height:4px;background:#ff5a3c}
+.plus{position:absolute;left:150px;top:420px;background:#f4c95d;color:#14231f;font-size:28px;font-weight:600;padding:8px 18px;border-radius:30px}
+.wn{position:absolute;left:80px;top:140px;width:640px;height:380px;overflow:hidden;border-radius:10px;box-shadow:0 26px 50px #0007}.wn img{width:100%;transform-origin:0 38%}
+.hide{position:absolute;left:0;right:0;background:#fff}.sum{position:absolute;left:150px;top:277px;width:67px;height:24px;background:#fff;color:#14231f;font:600 16px/24px system-ui,sans-serif;text-align:right;white-space:nowrap}
+.tap{position:absolute;left:465px;top:342px;width:168px;height:30px;border-radius:5px;background:#fff}
